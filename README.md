@@ -27,9 +27,15 @@ A small PHP/MySQL web app for tracking projects, tasks and the time people spend
 
 3. Set your database host, user, password and name in `db_connect.php`.
 4. Make sure the web server can write to `assets/uploads/`.
-5. Open the app in a browser, for example `http://localhost/task_management_system`.
+5. Set the admin password. The dump has one account, `admin@example.com`, which cannot log in until you do this. In a terminal in the project folder, run the script below; it asks for the password.
 
-The dump contains sample accounts, and `article.txt` gives the admin login. Change or delete these accounts before anyone else can reach the site.
+   ```bash
+   php set_admin_password.php
+   ```
+
+6. Open the app in a browser, for example `http://localhost/task_management_system`.
+
+Change the account's email in the app after you log in.
 
 ## Notes
 
