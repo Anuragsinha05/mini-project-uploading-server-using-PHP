@@ -130,6 +130,9 @@
 					$('#msg').html("<div class='alert alert-danger'>Email already exist.</div>");
 					$('[name="email"]').addClass("border-danger")
 					end_load()
+				}else if(resp == 3){
+					alert_toast('The avatar could not be uploaded. Use a JPG, PNG, GIF or WEBP image of up to 5 MB.',"error");
+					end_load()
 				}
 			}
 		})

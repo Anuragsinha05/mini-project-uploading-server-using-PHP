@@ -1,0 +1,37 @@
+# Task Management System
+
+A small PHP/MySQL web app for tracking projects, tasks and the time people spend on them. There are three roles:
+
+- **Admin**: manages users and sees every project.
+- **Project Manager**: manages their own projects and tasks, and prints reports.
+- **Employee**: logs progress on the tasks of projects they are assigned to.
+
+## Requirements
+
+- PHP 7.2 or newer with the `mysqli` extension (using `mysqlnd`, the default)
+- MySQL or MariaDB
+- A web server that runs PHP, for example Apache through XAMPP
+
+## Setup
+
+1. Put this folder in your web root, for example `htdocs/task_management_system`.
+2. Create the database and import the dump, either in phpMyAdmin (create `tms_db`, then import `database/tms_db.sql`) or from a terminal in the project folder:
+
+   ```bash
+   mysql -u root -p -e "CREATE DATABASE tms_db CHARACTER SET utf8mb4"
+   ```
+
+   ```bash
+   mysql -u root -p tms_db < database/tms_db.sql
+   ```
+
+3. Set your database host, user, password and name in `db_connect.php`.
+4. Make sure the web server can write to `assets/uploads/`.
+5. Open the app in a browser, for example `http://localhost/task_management_system`.
+
+The dump contains sample accounts, and `article.txt` gives the admin login. Change or delete these accounts before anyone else can reach the site.
+
+## Notes
+
+- Passwords are stored with `password_hash()`. Accounts that still have an old MD5 hash are upgraded the next time they log in.
+- Uploaded images must be JPG, PNG, GIF or WEBP and at most 5 MB. PHP's own `upload_max_filesize` and `post_max_size` settings may set a lower limit.

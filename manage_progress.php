@@ -1,7 +1,7 @@
 <?php 
 include 'db_connect.php';
 if(isset($_GET['id'])){
-	$qry = $conn->query("SELECT * FROM user_productivity where id = ".$_GET['id'])->fetch_array();
+	$qry = db_query($conn, "SELECT * FROM user_productivity where id = ?", array((int)$_GET['id']))->fetch_array();
 	foreach($qry as $k => $v){
 		$$k = $v;
 	}
@@ -20,7 +20,7 @@ if(isset($_GET['id'])){
 		              <select class="form-control form-control-sm select2" name="task_id">
 		              	<option></option>
 		              	<?php 
-		              	$tasks = $conn->query("SELECT * FROM task_list where project_id = {$_GET['pid']} order by task asc ");
+		              	$tasks = db_query($conn, "SELECT * FROM task_list where project_id = ? order by task asc ", array(isset($_GET['pid']) ? (int)$_GET['pid'] : 0));
 		              	while($row= $tasks->fetch_assoc()):
 		              	?>
 		              	<option value="<?php echo $row['id'] ?>" <?php echo isset($task_id) && $task_id == $row['id'] ? "selected" : '' ?>><?php echo ucwords($row['task']) ?></option>

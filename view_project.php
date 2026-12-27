@@ -1,7 +1,7 @@
 <?php
 include 'db_connect.php';
 $stat = array("Pending","Started","On-Progress","On-Hold","Over Due","Done");
-$qry = $conn->query("SELECT * FROM project_list where id = ".$_GET['id'])->fetch_array();
+$qry = db_query($conn, "SELECT * FROM project_list where id = ?", array((int)$_GET['id']))->fetch_array();
 foreach($qry as $k => $v){
 	$$k = $v;
 }
@@ -95,8 +95,9 @@ $manager = $manager->num_rows > 0 ? $manager->fetch_array() : array();
 				<div class="card-body">
 					<ul class="users-list clearfix">
 						<?php 
-						if(!empty($user_ids)):
-							$members = $conn->query("SELECT *,concat(firstname,' ',lastname) as name FROM users where id in ($user_ids) order by concat(firstname,' ',lastname) asc");
+						$member_ids = implode(',', id_list($user_ids));
+						if(!empty($member_ids)):
+							$members = $conn->query("SELECT *,concat(firstname,' ',lastname) as name FROM users where id in ($member_ids) order by concat(firstname,' ',lastname) asc");
 							while($row=$members->fetch_assoc()):
 						?>
 								<li>
