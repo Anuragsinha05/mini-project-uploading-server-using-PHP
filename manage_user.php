@@ -2,7 +2,7 @@
 include('db_connect.php');
 session_start();
 if(isset($_GET['id'])){
-$user = $conn->query("SELECT * FROM users where id =".$_GET['id']);
+$user = db_query($conn, "SELECT * FROM users where id = ?", array((int)$_GET['id']));
 foreach($user->fetch_array() as $k =>$v){
 	$meta[$k] = $v;
 }
@@ -80,6 +80,9 @@ foreach($user->fetch_array() as $k =>$v){
 					setTimeout(function(){
 						location.reload()
 					},1500)
+				}else if(resp == 3){
+					$('#msg').html('<div class="alert alert-danger">The avatar could not be uploaded. Use a JPG, PNG, GIF or WEBP image of up to 5 MB.</div>')
+					end_load()
 				}else{
 					$('#msg').html('<div class="alert alert-danger">Username already exist</div>')
 					end_load()
