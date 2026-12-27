@@ -1,5 +1,7 @@
-<?php include('db_connect.php') ?>
 <?php
+include('db_connect.php');
+include_once 'auth.php';
+if(!page_allowed(has_role($conn, ALL_ROLES))) return;
 $twhere ="";
 if($_SESSION['login_type'] != 1)
   $twhere = "  ";

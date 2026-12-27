@@ -1,6 +1,8 @@
 <?php 
 include('db_connect.php');
-session_start();
+// Own profile only; admins edit other users through edit_user.php.
+include_once 'auth.php';
+if(!page_allowed(has_role($conn, ALL_ROLES) && isset($_GET['id']) && (int)$_GET['id'] === (int)$_SESSION['login_id'])) return;
 if(isset($_GET['id'])){
 $user = db_query($conn, "SELECT * FROM users where id = ?", array((int)$_GET['id']));
 foreach($user->fetch_array() as $k =>$v){

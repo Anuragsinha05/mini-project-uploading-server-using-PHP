@@ -1,3 +1,4 @@
+<?php if(empty($_SESSION['login_id'])) exit; // only shown inside index.php ?>
   <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <div class="dropdown">
    	<a href="./" class="brand-link">

@@ -24,6 +24,15 @@
 	    width: "100%"
 	  });
   })
+  // Requests refused by the server: back to the login page if signed out, otherwise say so.
+  $(document).ajaxError(function(e, xhr){
+    if(xhr.status == 401)
+      location.href = 'login.php'
+    if(xhr.status == 403){
+      end_load()
+      alert_toast(xhr.responseText.replace(/<[^>]*>/g, ''), 'error')
+    }
+  })
 	 window.start_load = function(){
 	    $('body').prepend('<div id="preloader2"></div>')
 	  }

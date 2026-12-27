@@ -1,5 +1,7 @@
 <?php 
 include 'db_connect.php';
+include_once 'auth.php';
+if(!page_allowed(can_access_project($conn, task_project($conn, isset($_GET['id']) ? $_GET['id'] : 0)))) return;
 if(isset($_GET['id'])){
 	$qry = db_query($conn, "SELECT * FROM task_list where id = ?", array((int)$_GET['id']))->fetch_array();
 	foreach($qry as $k => $v){

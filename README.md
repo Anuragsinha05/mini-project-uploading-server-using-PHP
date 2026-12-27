@@ -33,5 +33,6 @@ The dump contains sample accounts, and `article.txt` gives the admin login. Chan
 
 ## Notes
 
+- Login and role checks are in `auth.php`. A new `ajax.php` action must be added to the `$rules` list in `ajax.php`, and a new page to the `$pages` list in `index.php`, or it is refused.
 - Passwords are stored with `password_hash()`. Accounts that still have an old MD5 hash are upgraded the next time they log in.
 - Uploaded images must be JPG, PNG, GIF or WEBP and at most 5 MB. PHP's own `upload_max_filesize` and `post_max_size` settings may set a lower limit.

@@ -1,10 +1,22 @@
+<?php
+  ob_start(); // pages may still set a 403 or 404 status
+  include 'db_connect.php';
+  include_once 'auth.php';
+  if(!current_role($conn)){
+    header('location:login.php');
+    exit;
+  }
+  // Only these pages can be opened with ?page=; each one checks its own role.
+  $pages = array('home','project_list','new_project','edit_project','view_project','task_list','reports','user_list','new_user','edit_user');
+  $page = isset($_GET['page']) ? $_GET['page'] : 'home';
+  if(!in_array($page, $pages, true)){
+    http_response_code(404);
+    $page = null;
+  }
+?>
 <!DOCTYPE html>
 <html lang="en">
-<?php session_start() ?>
 <?php 
-	if(!isset($_SESSION['login_id']))
-	    header('location:login.php');
-    include 'db_connect.php';
     ob_start();
   if(!isset($_SESSION['system'])){
 
@@ -47,8 +59,7 @@
     <section class="content">
       <div class="container-fluid">
          <?php 
-            $page = isset($_GET['page']) ? $_GET['page'] : 'home';
-            if(!file_exists($page.".php")){
+            if($page === null){
                 include '404.html';
             }else{
             include $page.'.php';

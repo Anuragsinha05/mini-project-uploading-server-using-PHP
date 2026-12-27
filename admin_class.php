@@ -1,5 +1,5 @@
 <?php
-session_start();
+include_once 'auth.php';
 ini_set('display_errors', 1);
 Class Action {
 	const MAX_UPLOAD_BYTES = 5242880; // 5 MB
@@ -15,6 +15,10 @@ Class Action {
 	function __destruct() {
 	    $this->db->close();
 	    ob_end_flush();
+	}
+
+	function has_role($roles){
+		return has_role($this->db, $roles);
 	}
 
 	// Request value as a string; missing or non-scalar input becomes ''.
@@ -86,6 +90,7 @@ Class Action {
 		while($user = $qry->fetch_assoc()){
 			if(!$this->check_password($user, $this->post('password')))
 				continue;
+			session_regenerate_id(true);
 			foreach ($user as $key => $value) {
 				if($key != 'password')
 					$_SESSION['login_'.$key] = $value;
@@ -157,8 +162,11 @@ Class Action {
 		}
 	}
 
+	// Own profile only; admins change other users, and roles, through save_user().
 	function update_user(){
 		$id = $this->post_id();
+		if($id !== (int)$_SESSION['login_id'])
+			return deny();
 		$data = $this->post_fields(array('firstname','lastname','email'));
 		if($this->post('password') !== '')
 			$data['password'] = password_hash($this->post('password'), PASSWORD_DEFAULT);
@@ -216,32 +224,50 @@ Class Action {
 		}
 	}
 	function save_project(){
+		$id = $this->post_id();
+		if($id !== null && !can_access_project($this->db, $id))
+			return deny();
 		$data = $this->post_fields(array('name','description','status','start_date','end_date','manager_id'));
+		// Only admins choose the manager; a manager's projects are always their own.
+		if($_SESSION['login_type'] != ROLE_ADMIN)
+			$data['manager_id'] = $_SESSION['login_id'];
 		if(isset($data['description']))
 			$data['description'] = $this->encode_html($data['description']);
 		if(isset($_POST['user_ids']))
 			$data['user_ids'] = implode(',', id_list($_POST['user_ids']));
-		$save = db_save($this->db, 'project_list', $data, $this->post_id());
+		$save = db_save($this->db, 'project_list', $data, $id);
 		if($save){
 			return 1;
 		}
 	}
 	function delete_project(){
+		if(!can_access_project($this->db, $this->post('id')))
+			return deny();
 		$delete = db_query($this->db, "DELETE FROM project_list where id = ?", array((int)$this->post('id')));
 		if($delete){
 			return 1;
 		}
 	}
 	function save_task(){
+		$id = $this->post_id();
 		$data = $this->post_fields(array('project_id','task','description','status'));
+		if($id !== null && !can_access_project($this->db, task_project($this->db, $id)))
+			return deny();
+		if($id === null || isset($data['project_id'])){
+			$data['project_id'] = (int)$this->post('project_id'); // store exactly the id that was checked
+			if(!can_access_project($this->db, $data['project_id']))
+				return deny();
+		}
 		if(isset($data['description']))
 			$data['description'] = $this->encode_html($data['description']);
-		$save = db_save($this->db, 'task_list', $data, $this->post_id());
+		$save = db_save($this->db, 'task_list', $data, $id);
 		if($save){
 			return 1;
 		}
 	}
 	function delete_task(){
+		if(!can_access_project($this->db, task_project($this->db, $this->post('id'))))
+			return deny();
 		$delete = db_query($this->db, "DELETE FROM task_list where id = ?", array((int)$this->post('id')));
 		if($delete){
 			return 1;
@@ -249,7 +275,13 @@ Class Action {
 	}
 	function save_progress(){
 		$id = $this->post_id();
-		$data = $this->post_fields(array('project_id','task_id','subject','date','start_time','end_time','comment'));
+		if($id !== null && !owns_progress($this->db, $id))
+			return deny();
+		$data = $this->post_fields(array('subject','date','start_time','end_time','comment'));
+		$data['project_id'] = (int)$this->post('project_id');
+		$data['task_id'] = (int)$this->post('task_id');
+		if(!can_access_project($this->db, $data['project_id']) || task_project($this->db, $data['task_id']) !== $data['project_id'])
+			return deny();
 		if(isset($data['comment']))
 			$data['comment'] = $this->encode_html($data['comment']);
 		$dur = abs(strtotime("2020-01-01 ".$this->post('end_time'))) - abs(strtotime("2020-01-01 ".$this->post('start_time')));
@@ -262,6 +294,8 @@ Class Action {
 		}
 	}
 	function delete_progress(){
+		if(!owns_progress($this->db, $this->post('id')))
+			return deny();
 		$delete = db_query($this->db, "DELETE FROM user_productivity where id = ?", array((int)$this->post('id')));
 		if($delete){
 			return 1;
