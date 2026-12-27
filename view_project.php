@@ -1,5 +1,7 @@
 <?php
 include 'db_connect.php';
+include_once 'auth.php';
+if(!page_allowed(can_access_project($conn, isset($_GET['id']) ? $_GET['id'] : 0))) return;
 $stat = array("Pending","Started","On-Progress","On-Hold","Over Due","Done");
 $qry = db_query($conn, "SELECT * FROM project_list where id = ?", array((int)$_GET['id']))->fetch_array();
 foreach($qry as $k => $v){

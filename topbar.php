@@ -1,3 +1,4 @@
+<?php if(empty($_SESSION['login_id'])) exit; // only shown inside index.php ?>
 <!-- Navbar -->
   <nav class="main-header navbar navbar-expand navbar-primary navbar-dark ">
     <!-- Left navbar links -->

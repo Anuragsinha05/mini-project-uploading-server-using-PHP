@@ -2,16 +2,34 @@
 ob_start();
 date_default_timezone_set("Asia/Manila");
 
-$action = $_GET['action'];
+$action = isset($_GET['action']) ? $_GET['action'] : '';
 include 'admin_class.php';
 $crud = new Action();
+
+// Who may call each action. Anything not listed here is refused.
+// Rules about which project, task or user can be changed are in admin_class.php.
+$managers = array(ROLE_ADMIN, ROLE_MANAGER);
+$rules = array(
+	'login' => null,  // null = works signed out: this is how a session starts
+	'logout' => null, // only ends the caller's own session, which may already have expired
+	'update_user' => ALL_ROLES,
+	'save_progress' => ALL_ROLES,
+	'delete_progress' => ALL_ROLES,
+	'save_project' => $managers,
+	'delete_project' => $managers,
+	'save_task' => $managers,
+	'delete_task' => $managers,
+	'get_report' => $managers,
+	'save_user' => array(ROLE_ADMIN),
+	'delete_user' => array(ROLE_ADMIN),
+);
+$known = is_string($action) && array_key_exists($action, $rules);
+if(!$known || ($rules[$action] !== null && !$crud->has_role($rules[$action]))){
+	echo deny();
+	exit;
+}
 if($action == 'login'){
 	$login = $crud->login();
-	if($login)
-		echo $login;
-}
-if($action == 'login2'){
-	$login = $crud->login2();
 	if($login)
 		echo $login;
 }
@@ -19,17 +37,6 @@ if($action == 'logout'){
 	$logout = $crud->logout();
 	if($logout)
 		echo $logout;
-}
-if($action == 'logout2'){
-	$logout = $crud->logout2();
-	if($logout)
-		echo $logout;
-}
-
-if($action == 'signup'){
-	$save = $crud->signup();
-	if($save)
-		echo $save;
 }
 if($action == 'save_user'){
 	$save = $crud->save_user();

@@ -1,4 +1,8 @@
-<?php include 'db_connect.php' ?>
+<?php
+include 'db_connect.php';
+include_once 'auth.php';
+if(!page_allowed(has_role($conn, array(ROLE_ADMIN, ROLE_MANAGER)))) return;
+?>
  <div class="col-md-12">
         <div class="card card-outline card-success">
           <div class="card-header">

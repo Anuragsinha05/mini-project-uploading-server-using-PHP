@@ -1,5 +1,8 @@
 <?php 
 include 'db_connect.php';
+include_once 'auth.php';
+if(!page_allowed(can_access_project($conn, isset($_GET['pid']) ? $_GET['pid'] : 0)
+	&& (!isset($_GET['id']) || owns_progress($conn, $_GET['id'])))) return;
 if(isset($_GET['id'])){
 	$qry = db_query($conn, "SELECT * FROM user_productivity where id = ?", array((int)$_GET['id']))->fetch_array();
 	foreach($qry as $k => $v){

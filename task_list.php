@@ -1,10 +1,16 @@
-<?php include'db_connect.php' ?>
+<?php
+include'db_connect.php';
+include_once 'auth.php';
+if(!page_allowed(has_role($conn, ALL_ROLES))) return;
+?>
 <div class="col-lg-12">
 	<div class="card card-outline card-success">
 		<div class="card-header">
+			<?php if($_SESSION['login_type'] != 3): ?>
 			<div class="card-tools">
 				<a class="btn btn-block btn-sm btn-default btn-flat border-primary" href="./index.php?page=new_project"><i class="fa fa-plus"></i> Add New project</a>
 			</div>
+			<?php endif; ?>
 		</div>
 		<div class="card-body">
 			<table class="table tabe-hover table-condensed" id="list">
